@@ -113,11 +113,20 @@ bump version="":
 
 # delete a GitHub release and re-tag to re-trigger release workflow.
 # Preserves the annotated tag message (release notes).
+# Refuses a published version: its release is locked and its number can never be reused.
 # Usage: just retag 1.0.4
 retag version:
     #!/usr/bin/env bash
     set -euo pipefail
     tag="v{{version}}"
+    published=$(gh release list --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName') || {
+        echo "Cannot tell whether $tag is already published; nothing was changed." >&2
+        exit 1
+    }
+    if grep -qxF "$tag" <<< "$published"; then
+        echo "$tag is already published and cannot be released again. Bump to a new version instead." >&2
+        exit 1
+    fi
     # Save existing tag annotation before deleting
     notes=$(git tag -l --format='%(contents)' "$tag" 2>/dev/null || echo "$tag")
     notes_file=$(mktemp)
