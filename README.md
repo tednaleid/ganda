@@ -43,7 +43,7 @@ and don't have the same flexibility in how the response is handled.
 ### Homebrew (macOS/Linux)
 
 ```bash
-brew install tednaleid/ganda/ganda
+brew install tednaleid/tap/ganda
 ```
 
 To upgrade to the latest version:
